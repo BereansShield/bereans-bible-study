@@ -1,1 +1,35 @@
-const C='bereans-study-v13-reader';const A=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('bereans-study-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===self.location.origin)e.respondWith(caches.open(C).then(c=>c.match(e.request)).then(r=>r||fetch(e.request))) });
+const CACHE = 'bereans-shell-v131';
+const ROOT = new URL('./', self.location.href).href;
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(ASSETS.map(path => new Request(new URL(path, ROOT), {cache: 'reload'})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(self.clients.claim());
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(ROOT)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const response = await fetch(request, {cache: 'no-cache'});
+      if (response.ok) {
+        try { await cache.put(request, response.clone()); } catch (_) {}
+        return response;
+      }
+      if (response.status < 500) return response;
+    } catch (_) {}
+    const saved = await cache.match(request);
+    if (saved) return saved;
+    if (request.mode === 'navigate') {
+      const page = await cache.match(new URL('./index.html', ROOT));
+      if (page) return page;
+    }
+    return new Response('Offline: resource not available.', {status: 503});
+  })());
+});
