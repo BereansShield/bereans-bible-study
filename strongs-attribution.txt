@@ -1,0 +1,4 @@
+Open Scriptures Strong’s Dictionaries
+https://github.com/openscriptures/strongs
+Source commit 0acd2f251c2d35ff8db2dece4e0593979d3ac223
+Greek copyright 2009; Hebrew copyright 2010. Source headers specify CC BY-SA without version. Original notices retained in JS files. Only CommonJS export removed for browser compatibility. Greek XML: Ulrik Petersen; Hebrew source: David Instone-Brewer; editing and Unicode transliterations: David Troidl. See original source for notices.

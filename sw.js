@@ -1,6 +1,6 @@
-const CACHE = 'bereans-shell-v131';
+const CACHE = 'bereans-shell-v16';
 const ROOT = new URL('./', self.location.href).href;
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './strongs-hebrew.js', './strongs-greek.js', './strongs-attribution.txt'];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
