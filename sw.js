@@ -1,4 +1,4 @@
-const CACHE = 'bereans-shell-v17';
+const CACHE = 'bereans-shell-v18';
 const ROOT = new URL('./', self.location.href).href;
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './strongs-hebrew.js', './strongs-greek.js', './strongs-attribution.txt', './kjv-tagged.js', './crosswire-attribution.txt'];
 self.addEventListener('install', event => {
