@@ -1,0 +1,5 @@
+OpenBible.info Bible Cross References
+https://www.openbible.info/labs/cross-references/
+Source header: From Verse	To Verse	Votes	#www.openbible.info CC-BY 2026-11-23
+Creative Commons Attribution (CC BY); source file does not specify version.
+Adapted: mapped to KJV verse indices, ranked by votes, formatted references. 344794 valid rows; 5 incompatible rows omitted.
