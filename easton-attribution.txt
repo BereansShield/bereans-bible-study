@@ -1,0 +1,11 @@
+Easton’s Bible Dictionary (Matthew George Easton, 1897). Original work public domain in the US. Digital dataset: NEUU, copyright 2026, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Source: https://github.com/neuu-org/bible-dictionary-dataset commit b8e82aa7ca847f4d97fb432cd965e398a111333c; upstream CCEL XML. Converted source-specific JSON to browser JavaScript, combined definition text and selected single-verse reference links. Not an Independent Fundamental Baptist author; pending doctrinal review.
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 NEUU
+
+Source dictionaries are public domain:
+- Easton's Bible Dictionary (Matthew George Easton, 1897)
+- Smith's Bible Dictionary (William Smith, 1863)
+
+Full license: https://creativecommons.org/licenses/by/4.0/legalcode
