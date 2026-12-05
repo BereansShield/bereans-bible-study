@@ -1,4 +1,4 @@
-const CACHE = 'bereans-shell-v2339';
+const CACHE = 'bereans-shell-v2340';
 const ROOT = new URL('./', self.location.href).href;
 const ASSETS = ['./', './index.html', './platform-links.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './strongs-hebrew.js', './strongs-greek.js', './strongs-attribution.txt', './kjv-tagged.js', './crosswire-attribution.txt', './cross-references.js', './cross-reference-attribution.txt', './treasury-kjv.js', './treasury-attribution.txt', './easton.js', './easton-attribution.txt'];
 self.addEventListener('install', event => {
@@ -27,7 +27,7 @@ self.addEventListener('fetch', event => {
     const saved = await cache.match(request);
     if (saved) return saved;
     if (request.mode === 'navigate') {
-      const page = await cache.match(new URL('./index.html', './platform-links.js', ROOT));
+      const page = await cache.match(new URL('./index.html', ROOT));
       if (page) return page;
     }
     return new Response('Offline: resource not available.', {status: 503});
