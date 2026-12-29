@@ -48,7 +48,7 @@ test('reader has stable navigation outside the only scroll pane',()=>{
  const header=reader.indexOf('<header>'),toolbar=reader.indexOf('<div class="tools">'),pane=reader.indexOf('<div id="readerScroll"'),notice=reader.indexOf('<aside class="beta-banner"'),main=reader.indexOf('<main>'),end=reader.indexOf('</footer>');
  assert.ok(header<toolbar&&toolbar<pane&&pane<notice&&notice<main&&main<end);
  assert.doesNotMatch(reader,/ResizeObserver|window\.scrollY|\.scrollIntoView\(|--reader-header-height/);
- assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\) main>\:is\(#nav,#status\)\{visibility:hidden\}/);
+ assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\)>:is\(header,#platformSwitcher,#centerContent,#nav\)\{display:none\}/);
  const start=reader.indexOf('function scrollReaderTo('),finish=reader.indexOf('function visit(',start);
  let top=340, calls=[];
  const paneNode={get scrollTop(){return top},getBoundingClientRect:()=>({top:184}),scrollTo:(x,y)=>calls.push([x,y])};
@@ -57,6 +57,17 @@ test('reader has stable navigation outside the only scroll pane',()=>{
  assert.deepEqual(calls,[[0,534],[0,0],[0,0]]);
  assert.match(reader,/if\(panel\)scrollReaderTo\(panel\)/);
  assert.match(reader,/else scrollReaderTo\(current\(\)===1\?null:/);
+});
+test('center header and menus remain outside its scrolling content; reader is separate',()=>{
+ assert.match(shell,/body>header,body>#platformSwitcher\{position:relative;top:auto;flex:none;z-index:auto\}/);
+ assert.match(shell,/#centerContent\{flex:1 1 0;min-height:0;width:100%;margin:0 auto;overflow-y:auto/);
+ assert.match(shell,/body>#nav\{position:relative;inset:auto;flex:none/);
+ assert.match(shell,/<main id="centerContent"[^>]*>/);
+ assert.match(shell,/<\/main><nav id="nav"><\/nav><section id="reader"/);
+ assert.match(shell,/centerPane\.scrollTo\(\{top:0,left:0/);
+ assert.match(shell,/const y=centerPane\.scrollTop/);
+ assert.match(shell,/centerPane\.scrollTo\(0,y\)/);
+ assert.doesNotMatch(shell,/window\.scrollY|window\.scrollTo\(|new ResizeObserver/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
