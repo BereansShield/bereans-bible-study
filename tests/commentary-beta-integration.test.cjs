@@ -42,6 +42,22 @@ test('lower navigation avoids redundant links while preserving lesson and reader
  assert.equal(buttons.tabreader.textContent,'Study the Word');assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
  assert.doesNotMatch(bridge,/betaStudyNow/);
 });
+test('reader pins the full return header above the toolbar and measures navigation offsets',()=>{
+ assert.match(reader,/body>header\{position:sticky;top:0;z-index:5\}/);
+ assert.match(reader,/body>\.tools\{top:var\(--reader-header-height\)\}/);
+ assert.match(reader,/scroll-margin-top:calc\(var\(--reader-header-height\) \+ var\(--reader-tools-height\) \+ 12px\)/);
+ assert.match(reader,/const height=syncStickyReaderInsets\(\)/);
+ const start=reader.indexOf('function syncStickyReaderInsets()'),end=reader.indexOf('const stickyObserver=',start);
+ assert.ok(start>=0&&end>start);
+ let headerHeight=92.4,toolsHeight=103.2;
+ const vars={};
+ const root={style:{setProperty:(k,v)=>vars[k]=v}};
+ const context={document:{documentElement:root,querySelector:s=>({getBoundingClientRect:()=>({height:s==='body>header'?headerHeight:toolsHeight})})},getComputedStyle:()=>({getPropertyValue:k=>vars[k]||''})};
+ const measure=vm.runInNewContext(reader.slice(start,end)+';syncStickyReaderInsets',context);
+ assert.equal(measure(),197);assert.equal(vars['--reader-header-height'],'93px');assert.equal(vars['--reader-tools-height'],'104px');
+ headerHeight=0;toolsHeight=0;assert.equal(measure(),197);
+ headerHeight=66;toolsHeight=84;assert.equal(measure(),150);
+});
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
  assert.ok(start>=0&&end>start);

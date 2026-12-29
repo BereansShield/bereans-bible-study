@@ -159,6 +159,11 @@ body article.selected button.num:not(.tagged){background:var(--bs-gold);color:#1
 .entry .beta-question strong{display:block;color:var(--bs-accent);font-size:.78em;text-transform:uppercase;letter-spacing:.06em}
 .entry .beta-refs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .entry .beta-review{display:block;color:var(--bs-accent);font-weight:700;letter-spacing:.04em}
+/* Keep both the brand / return control and the Scripture toolbar available while reading. */
+:root{--reader-header-height:94px;--reader-tools-height:100px}
+body>header{position:sticky;top:0;z-index:5}
+body>.tools{top:var(--reader-header-height)}
+#reading article{scroll-margin-top:calc(var(--reader-header-height) + var(--reader-tools-height) + 12px)}
 </style></head><body>
 <header><div class="spread"><div class="flex brand">
 <img class="logo" alt="Bereans Shield lion and open Bible logo" src="../icon-512.png" width="74" height="74">
@@ -330,6 +335,23 @@ function adjacentVerse(k,step){
  return [b,c,v].join(':')
 }
 let previous=[]
+function syncStickyReaderInsets(){
+ const header=document.querySelector('body>header'),tools=document.querySelector('body>.tools')
+ const measure=(element,key,fallback)=>{
+  const h=Math.ceil(element.getBoundingClientRect().height)
+  if(h>0){document.documentElement.style.setProperty(key,h+'px');return h}
+  // The embedded reader may start hidden; keep the fallback until layout becomes visible.
+  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(key))||fallback
+ }
+ return measure(header,'--reader-header-height',94)+measure(tools,'--reader-tools-height',100)
+}
+const stickyObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncStickyReaderInsets):null
+if(stickyObserver){
+ stickyObserver.observe(document.querySelector('body>header'))
+ stickyObserver.observe(document.querySelector('body>.tools'))
+}
+window.addEventListener('resize',syncStickyReaderInsets)
+syncStickyReaderInsets()
 function visit(k,record=true,initial=false,keepStudy=false){
  if(!valid(k))return
  if(record&&k!==state.last){
@@ -347,8 +369,8 @@ function visit(k,record=true,initial=false,keepStudy=false){
  refresh();if(!initial)save()
  if(keepStudy){
   const panel=$('study'+current())
-  // Account for the actual sticky toolbar height on narrow/mobile screens.
-  const height=document.querySelector('.tools').getBoundingClientRect().height
+  // Account for both sticky rows when navigating to commentary on every screen size.
+  const height=syncStickyReaderInsets()
   if(panel)scrollTo(0,Math.max(0,window.scrollY+panel.getBoundingClientRect().top-height-12))
  }else if(current()===1)scrollTo(0,0);else $('v'+current()).scrollIntoView()
 }
