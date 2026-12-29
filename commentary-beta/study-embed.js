@@ -52,7 +52,6 @@ const resume=()=>{
  const [b,c,v]=valid(k)?k.split(':').map(Number):[42,0,0];
  window.openStudyReference(books[b].name+' '+(c+1)+':'+(v+1))
 }
-document.getElementById('betaStudyNow').onclick=resume;
 document.getElementById('tabreader').onclick=resume;
 const ref=new URLSearchParams(location.hash.slice(1)).get('ref');
 if(ref)window.openStudyReference(ref);

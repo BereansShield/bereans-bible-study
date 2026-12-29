@@ -12,7 +12,7 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
  for(const text of [shell,reader])for(const script of scripts(text))new vm.Script(script);
  new vm.Script(bridge);
  for(const id of ['home','study','journal','prayer','memory','library','reader','devotional','reading','dictionary','topics','resources','notebooks','sources','settings'])assert.match(shell,new RegExp('id="'+id+'"'));
- assert.match(shell,/id="betaStudyNow"/);assert.match(shell,/BIBLE STUDY CENTER · BETA/);
+ assert.doesNotMatch(shell,/id="betaStudyNow"/);assert.match(shell,/BIBLE STUDY CENTER · BETA/);
  assert.match(shell,/src="\.\.\/icon-512\.png"/);assert.match(reader,/src="\.\.\/icon-512\.png"/);
  assert.match(reader,/img-src 'self' data:/);assert.match(reader,/studyBridge\?\.beta===true/);
  assert.match(reader,/data\//);assert.match(bridge,/frame\.src='\.\/reader\.html'/);
@@ -27,6 +27,20 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
   for(const p of ['index.html','reader.html','study-embed.js','manifest.webmanifest'])assert.ok(ignore.includes('!/commentary-beta/'+p),p);
   for(const p of ['icon-512.png','kjv-tagged.js','strongs-greek.js','strongs-hebrew.js','cross-references.js','treasury-kjv.js','easton.js','platform-links.js'])assert.ok(fs.existsSync(path.join(base,p)),p);
  }
+});
+test('lower navigation avoids redundant links while preserving lesson and reader routes',()=>{
+ const navStart=shell.indexOf('const tabs='),navEnd=shell.indexOf(';',navStart);
+ const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('Object.entries(tabs).forEach',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
+ assert.ok(navStart>=0&&navEnd>navStart&&showStart>=0&&buildStart>showStart&&buildEnd>buildStart);
+ const sections=Object.fromEntries(['home','study','journal','prayer','memory','library','reader','devotional','reading','dictionary','topics','resources','notebooks','sources','settings'].map(k=>[k,{hidden:false}]));
+ const buttons={};
+ const state={lastTab:'home'};
+ const document={getElementById:id=>sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null})};
+ const context={document,nav:{append:b=>buttons[b.id]=b},state,navReady:false,save:(k,v)=>state[k]=v,pageTop:()=>{}};
+ vm.runInNewContext(shell.slice(navStart,navEnd+1)+shell.slice(showStart,buildEnd)+';show("study");',context);
+ assert.equal(buttons.tabstudy,undefined);assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
+ assert.equal(buttons.tabreader.textContent,'Study the Word');assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
+ assert.doesNotMatch(bridge,/betaStudyNow/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
@@ -53,12 +67,12 @@ test('previous beta migration is read-only, preserves notes and ignores producti
 test('beta bridge routes scripture and theme, writes isolated state, merges backups without replacing current notes',()=>{
  const called=[],state={verseNotes:{[noteKey]:'keep'},verseColors:{[noteKey]:'gold'},bibleMarks:{[noteKey]:true},studyWordPosition:noteKey};
  const frame={contentWindow:{setStudyTheme:m=>called.push(['theme',m]),openReference:r=>called.push(['ref',r]),location:{reload:()=>called.push(['reload'])}},addEventListener:()=>{}};
- const nodes={wordFrame:frame,betaStudyNow:{},tabreader:{}};
+ const nodes={wordFrame:frame,tabreader:{}};
  const window={bereansTagged:{books},recordReading:(...args)=>called.push(['reading',...args])};
  const context={window,document:{getElementById:id=>nodes[id]},state,save:(k,v)=>state[k]=v,bsTheme:()=> 'day',setBSTheme:m=>called.push(['setTheme',m]),show:id=>called.push(['show',id]),menuState:closed=>called.push(['menu',closed]),location:{hash:''},URLSearchParams};
  vm.runInNewContext(bridge,context);
  assert.equal(window.studyBridge.beta,true);assert.equal(frame.src,'./reader.html');
- nodes.betaStudyNow.onclick();assert.ok(called.some(x=>x[0]==='ref'&&x[1]==='John 1:1'));
+ nodes.tabreader.onclick();assert.ok(called.some(x=>x[0]==='ref'&&x[1]==='John 1:1'));
  window.studyBridge.write({last:noteKey,notes:{[noteKey]:'updated'},pins:[noteKey],colors:{[noteKey]:'blue'}},42,0);
  assert.equal(state.verseNotes[noteKey],'updated');assert.equal(state.verseColors[noteKey],'blue');
  window.studyBridge.importBackup({notes:{[noteKey]:'old',[second]:'new'},colors:{[noteKey]:'pink'},pins:[second]});
