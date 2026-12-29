@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="only light"><title>Study the Word · Bereans Shield Commentary Beta</title>
 <style id="bs-reader-shared-theme">
 *{box-sizing:border-box}
@@ -140,9 +140,18 @@ body #box button[data-op^="shade:"]:not([data-op="shade:none"]){text-transform:c
 body .metalMark .tagged{background:transparent!important;color:#14263d!important;-webkit-text-fill-color:#14263d!important;text-decoration-color:#14263daa;text-underline-offset:3px}
 @media(forced-colors:active),print{body *{-webkit-text-fill-color:currentColor!important}}
 </style><style>
-.beta-banner{display:grid;gap:4px;padding:12px 16px;background:var(--bs-panel);color:var(--bs-text);border-bottom:2px solid #caa643;font-size:13px;line-height:1.45}
-.beta-banner strong{color:var(--bs-accent);letter-spacing:.04em;font-size:14px}
+.beta-banner{background:var(--bs-panel);color:var(--bs-text);border-bottom:1px solid #caa643;font-size:13px;line-height:1.45}
+.beta-banner-inner{display:grid;gap:5px;max-width:810px;margin:auto;padding:9px 24px}
+.beta-banner strong{color:var(--bs-accent);font-size:13px}
 .beta-banner a{color:var(--bs-text);text-decoration:underline;text-underline-offset:3px;font-weight:700;width:fit-content}
+.beta-banner details{border:0;margin:0}
+.beta-banner summary{font-size:12px;padding:2px 0;color:var(--bs-accent)}
+.beta-banner details p{font-size:13px;margin:6px 0}
+.beta-banner-row{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+header .logo{object-fit:contain;flex-shrink:0}
+header .brand{flex-wrap:nowrap;min-width:0}
+body article.selected button.num:not(.tagged){background:var(--bs-gold);color:#14263d;border-color:#a96308}
+@media(max-width:560px){.beta-banner-inner{padding:8px 15px}.beta-banner-row{align-items:flex-start}.beta-banner summary{padding:5px 0}}
 .entry .beta-fields p{white-space:pre-line;overflow-wrap:anywhere;margin:.65em 0}
 .entry .beta-fields summary{font-weight:700;cursor:pointer;padding:10px 0;color:var(--bs-text)}
 .entry .beta-fields details{border-top:1px solid var(--bs-border);margin-top:10px}
@@ -152,8 +161,8 @@ body .metalMark .tagged{background:transparent!important;color:#14263d!important
 .entry .beta-review{display:block;color:var(--bs-accent);font-weight:700;letter-spacing:.04em}
 </style></head><body>
 <header><div class="spread"><div class="flex brand">
-<img class="logo" alt="" src="./icon-512.png">
-<div><b>Bereans Shield</b><small id="readerBrandTitle">Study the Word</small></div></div><button data-op="home" id="home" hidden>← Study Center</button><button data-op="saved" id="saved">Saved</button></div></header><aside class="beta-banner" aria-label="Commentary review status"><strong>PUBLIC BETA · Provisional commentary</strong><span>All 31,102 verse drafts are available for study. Final doctrinal and editorial review is pending. KJV Scripture is unchanged.</span><a href="../">Return to Bible Study Center</a><span>Notes, bookmarks and highlights in this beta are stored separately.</span></aside>
+<img class="logo" alt="Bereans Shield lion and open Bible logo" src="../icon-512.png" width="74" height="74">
+<div><b>Bereans Shield</b><small id="readerBrandTitle">Study the Word</small></div></div><button data-op="home" id="home" hidden>← Study Center</button><button data-op="saved" id="saved">Saved</button></div></header><aside class="beta-banner" aria-label="Commentary review status"><div class="beta-banner-inner"><div class="beta-banner-row"><strong>PUBLIC BETA · Provisional commentary</strong><a href="../">← Bible Study Center</a></div><span>Final doctrinal and editorial review is pending.</span><details><summary>Beta details and storage</summary><p>All 31,102 verse drafts are available for study. KJV Scripture is unchanged.</p><p>Notes, bookmarks and highlights in this beta are stored separately.</p></details></div></aside>
 <div class="tools">
 <div class="spread"><div class="flex navrow"><select id="book" aria-label="Book"></select><select id="chap" aria-label="Chapter"></select><select id="jump" aria-label="Verse"></select></div>
 <div class="flex options"><button data-op="search" aria-label="Search KJV" id="search">Find</button><button id="size" data-op="size" aria-label="Text size">Aa</button><button id="theme" data-op="theme" aria-label="Night mode">Night</button></div></div>
