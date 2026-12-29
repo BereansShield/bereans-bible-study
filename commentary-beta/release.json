@@ -1,0 +1,404 @@
+{
+  "title": "Bereans Shield Study the Word Commentary Public Beta",
+  "status": "provisional drafts; final editorial and doctrinal review pending",
+  "verseCount": 31102,
+  "crossReferenceEntriesChecked": 97895,
+  "books": [
+    {
+      "book": "Genesis",
+      "verses": 1533,
+      "bytes": 472867,
+      "sha256": "f8bf8f38eb2e76dbcf115885969763046dbd9a3d090360b4b074a3dc4ae58a77"
+    },
+    {
+      "book": "Exodus",
+      "verses": 1213,
+      "bytes": 294395,
+      "sha256": "63c995439b193c83bcc3015f439a6f35bb9f37f66f84227a07564ba5561784dc"
+    },
+    {
+      "book": "Leviticus",
+      "verses": 859,
+      "bytes": 193706,
+      "sha256": "bcc2f01b727f456ea895790a1d6525fdc93f8b3740eac61c9ddd1d2be142e15c"
+    },
+    {
+      "book": "Numbers",
+      "verses": 1288,
+      "bytes": 292582,
+      "sha256": "c70c16d708b56838ef417afae07dc660ac9d26b70e13d59bc7ce099f52136170"
+    },
+    {
+      "book": "Deuteronomy",
+      "verses": 959,
+      "bytes": 223478,
+      "sha256": "a404d8de7b4cce84b562a68d4dca1d1b016cad22981f96639bc0a92394350d03"
+    },
+    {
+      "book": "Joshua",
+      "verses": 658,
+      "bytes": 150255,
+      "sha256": "63cb8bab5da5a6f0e5625be441a3814d5cb37bc8d5e1a9c01794c73804df4038"
+    },
+    {
+      "book": "Judges",
+      "verses": 618,
+      "bytes": 134148,
+      "sha256": "6092f2393149aef127aaa52299779353ef4dc1d522ed03ffa3615c54816ae3e3"
+    },
+    {
+      "book": "Ruth",
+      "verses": 85,
+      "bytes": 18291,
+      "sha256": "616f1eab19bc8e794267c041de94965b7a0a68dee18c0e86586c82fed440de57"
+    },
+    {
+      "book": "1 Samuel",
+      "verses": 810,
+      "bytes": 177377,
+      "sha256": "e95f32c67c8835b3a1078aaa5c5dc820f4bc28cf761015003618429f291469b9"
+    },
+    {
+      "book": "2 Samuel",
+      "verses": 695,
+      "bytes": 164833,
+      "sha256": "e128811a4e38c1c7f097db5d59b081a30c4b80a9ed01e477e880f7a4aea12616"
+    },
+    {
+      "book": "1 Kings",
+      "verses": 816,
+      "bytes": 180631,
+      "sha256": "7a811527f0a7c43b6eddceea2a1b8523161213aed7629f4d649b12ed33114e14"
+    },
+    {
+      "book": "2 Kings",
+      "verses": 719,
+      "bytes": 177259,
+      "sha256": "b67b5f3bf09b5b3787c123d5bb50f42a2841fc9d3d8818c005415c8e02c221e5"
+    },
+    {
+      "book": "1 Chronicles",
+      "verses": 942,
+      "bytes": 252089,
+      "sha256": "91f7f0d3189075182504cf407071a032c4bd1421c7adde15afc64b3eb02e2d92"
+    },
+    {
+      "book": "2 Chronicles",
+      "verses": 822,
+      "bytes": 216419,
+      "sha256": "abe2dfd8bec231397e184bb1ff219b8f6addb04dde89627e987c2fdce4f1e553"
+    },
+    {
+      "book": "Ezra",
+      "verses": 280,
+      "bytes": 70562,
+      "sha256": "1a13c44312ff4246def5a9d3fcfe627a9916ddfa4ac167d1ff80a40c7e5ea0c0"
+    },
+    {
+      "book": "Nehemiah",
+      "verses": 406,
+      "bytes": 101115,
+      "sha256": "c5f88285e4135311c1c1531654100d27bf5cd3c26b214430f6b33f61cd5b8fb0"
+    },
+    {
+      "book": "Esther",
+      "verses": 167,
+      "bytes": 45517,
+      "sha256": "0989fe9472975f63494b4343dcb8b5fd2ea46055f5e63725633450269e8dcd74"
+    },
+    {
+      "book": "Job",
+      "verses": 1070,
+      "bytes": 263513,
+      "sha256": "d425be9726694a4c2f49175c73913ad457d5b3ef25cff035b9b08a2c8780cda9"
+    },
+    {
+      "book": "Psalms",
+      "verses": 2461,
+      "bytes": 618576,
+      "sha256": "b018bb204ff62442697f37ca00a94ba45926797ce878860215ac05baa126afd4"
+    },
+    {
+      "book": "Proverbs",
+      "verses": 915,
+      "bytes": 220041,
+      "sha256": "4c34fff32111bed622eedc95b4a36bdfd1064fc614dd733638d69ce3b7e1e96d"
+    },
+    {
+      "book": "Ecclesiastes",
+      "verses": 222,
+      "bytes": 65931,
+      "sha256": "14a75f3133f8ec4294557f2c7baeb134fdab67e26938b4ff17bfd8a94fe1809b"
+    },
+    {
+      "book": "Song of Solomon",
+      "verses": 117,
+      "bytes": 34535,
+      "sha256": "b9365f79ac4096c5d0cdaa458f8bea3d3db1777b9f396415a70b4c7f52f58b62"
+    },
+    {
+      "book": "Isaiah",
+      "verses": 1292,
+      "bytes": 386144,
+      "sha256": "660b46e3018d8cbd8c0c628350a30302d246884fbed532eca8fc2f772a6b74a7"
+    },
+    {
+      "book": "Jeremiah",
+      "verses": 1364,
+      "bytes": 350722,
+      "sha256": "355401af175e4a4c82e8d7a7361b82b7f40fc4b3776e88c506b19321638576c8"
+    },
+    {
+      "book": "Lamentations",
+      "verses": 154,
+      "bytes": 40435,
+      "sha256": "45aad799075de199fc15e9786fedd6cd642066c5fd4809ffd1ccd2c8d32b940a"
+    },
+    {
+      "book": "Ezekiel",
+      "verses": 1273,
+      "bytes": 317414,
+      "sha256": "c8d3ac9fe9640208209d22797f4ab36b50ceb36cf2b0ecefb7e1be6a33d17333"
+    },
+    {
+      "book": "Daniel",
+      "verses": 357,
+      "bytes": 88265,
+      "sha256": "1152f09b4c101e3d007949f5496e466c452965fcf83b77eac7fc81e4d36f532a"
+    },
+    {
+      "book": "Hosea",
+      "verses": 197,
+      "bytes": 49647,
+      "sha256": "6f346af2b02a4292a4689bc112f5a6adbfd2be64de4643791abc21924dd182b1"
+    },
+    {
+      "book": "Joel",
+      "verses": 73,
+      "bytes": 19502,
+      "sha256": "a92b974a39bf160d71652fd262caad366e8000c58d15bed79d65ba85e6791018"
+    },
+    {
+      "book": "Amos",
+      "verses": 146,
+      "bytes": 37977,
+      "sha256": "7b5f718fc970db27c372f47b1e3023a7e0bc4df66754ea2bc524d32dc6017103"
+    },
+    {
+      "book": "Obadiah",
+      "verses": 21,
+      "bytes": 5885,
+      "sha256": "1b59b8d8cbfe0ab2ba9ff8e61659db31a84412469679a9d56e95b7062c6f85f1"
+    },
+    {
+      "book": "Jonah",
+      "verses": 48,
+      "bytes": 12772,
+      "sha256": "ba0bcb65c115ee212d59fc71373f7b7aa7fe4f756fb38e29b98ae2f9d41ce55b"
+    },
+    {
+      "book": "Micah",
+      "verses": 105,
+      "bytes": 27848,
+      "sha256": "07518e1c240a0a762103cdfbe4b89f85ba019ba1a36f5b407704577fdf01da43"
+    },
+    {
+      "book": "Nahum",
+      "verses": 47,
+      "bytes": 13191,
+      "sha256": "78262c5dc8f1e5ba502551e51c5d00adfb92dd85f29a7519e53c91e46e3ce563"
+    },
+    {
+      "book": "Habakkuk",
+      "verses": 56,
+      "bytes": 15895,
+      "sha256": "992338dff3c6f0a2ecf0b753feb17e8fe850717431ba7b4898c4e8d2c61a9c12"
+    },
+    {
+      "book": "Zephaniah",
+      "verses": 53,
+      "bytes": 15188,
+      "sha256": "f4d31fa7d3b9c07607cafb582bcf63fdecb9d1f6cca99aa535ab23c87e901b81"
+    },
+    {
+      "book": "Haggai",
+      "verses": 38,
+      "bytes": 11186,
+      "sha256": "00175d22575b366980d4f70b65a7e9e27f2e7cd280693f88fa61da8b821194f7"
+    },
+    {
+      "book": "Zechariah",
+      "verses": 211,
+      "bytes": 55728,
+      "sha256": "bfe3d0ee5f179f9d4d3329de8e0d09eece7fae1b0fa29dcd3f53420129b5ec8f"
+    },
+    {
+      "book": "Malachi",
+      "verses": 55,
+      "bytes": 15586,
+      "sha256": "3d3e8c828a77470fb3c7e01c5514365eb87727e8485f195fc0390730c2bf88ac"
+    },
+    {
+      "book": "Matthew",
+      "verses": 1071,
+      "bytes": 278126,
+      "sha256": "d35005a86f464769441c5d7cfbbaccf9c2aef15afa440ac06183c3f2f6c8e200"
+    },
+    {
+      "book": "Mark",
+      "verses": 678,
+      "bytes": 181984,
+      "sha256": "0515886040da83f7cede79c1ffd939cd426eaf43c2c00da304fb5237ac31be40"
+    },
+    {
+      "book": "Luke",
+      "verses": 1151,
+      "bytes": 274510,
+      "sha256": "09e4be0d8ff5d60873800da103c0961a9049fa03289aca3af835fca9e02dbd33"
+    },
+    {
+      "book": "John",
+      "verses": 879,
+      "bytes": 257253,
+      "sha256": "2071bf38e54c0118412413bfd47efeb3e52c914d8df6ff5f770ff8acd6aab39f"
+    },
+    {
+      "book": "Acts",
+      "verses": 1007,
+      "bytes": 314933,
+      "sha256": "8a5cad00d71615badfbdda8251f49271f879d047d32ee2b1e58775aecea02585"
+    },
+    {
+      "book": "Romans",
+      "verses": 433,
+      "bytes": 143072,
+      "sha256": "15190d6bb2deb7c7cbbdeaded1552fe7334466d9bf628a90dc9cfe5e8f665292"
+    },
+    {
+      "book": "1 Corinthians",
+      "verses": 437,
+      "bytes": 153367,
+      "sha256": "c32d5d04cb2e1bbe99973c4be3c1f5a70a834cf883468668b127ae2138e4758a"
+    },
+    {
+      "book": "2 Corinthians",
+      "verses": 257,
+      "bytes": 101077,
+      "sha256": "6eefef778efd2d8b15ae4122fcadbfa192bb4fa8c8224b404ec7e240d01a4857"
+    },
+    {
+      "book": "Galatians",
+      "verses": 149,
+      "bytes": 56598,
+      "sha256": "9a941bda0e9fc9e860b0c127bc1e429fc8d33d35b5ef158006f7d8cd85c9a76a"
+    },
+    {
+      "book": "Ephesians",
+      "verses": 155,
+      "bytes": 59048,
+      "sha256": "cd0c1abf5ae4a9f5cb9e719503b62a3e7a237fc13f1a8dcceffbc04dcdfc7f11"
+    },
+    {
+      "book": "Philippians",
+      "verses": 104,
+      "bytes": 38658,
+      "sha256": "eb7e77fc370895d90fc0a2ec7e46f32b893cadb5c1fcf2e82b3e7e5137e1f599"
+    },
+    {
+      "book": "Colossians",
+      "verses": 95,
+      "bytes": 36094,
+      "sha256": "22498e3f5c913aeeec4c21142bd3d8ae83e354fbfaca6be3c129dfeb1acd67e3"
+    },
+    {
+      "book": "1 Thessalonians",
+      "verses": 89,
+      "bytes": 31893,
+      "sha256": "4727e4e7ebe3f5606c26057467ff1c06c14c4f4ff24e6dd16447f12d1ddbd16f"
+    },
+    {
+      "book": "2 Thessalonians",
+      "verses": 47,
+      "bytes": 18076,
+      "sha256": "a48b9af1cc60a2f0e21ba3c3a68103bd7ba8cd7cc58b7b9978e97d44a791af4f"
+    },
+    {
+      "book": "1 Timothy",
+      "verses": 113,
+      "bytes": 44905,
+      "sha256": "c1dff017d4ab049793affa062b7fe8807936f0f7abf52a1cf461e62ef757be9a"
+    },
+    {
+      "book": "2 Timothy",
+      "verses": 83,
+      "bytes": 34925,
+      "sha256": "a0957b3df3cfc5ef37f8d5969d7b06c2f328c56609b64c88bda2926eda1098d9"
+    },
+    {
+      "book": "Titus",
+      "verses": 46,
+      "bytes": 20420,
+      "sha256": "399ce7fb34f3a628b5e655c677917fe05c470f964a0f24d04bfadcbc900b007c"
+    },
+    {
+      "book": "Philemon",
+      "verses": 25,
+      "bytes": 11051,
+      "sha256": "f36339509182440aeceb8850ea4b83a38928c6608cd9b194dfd9094e04ffbc4c"
+    },
+    {
+      "book": "Hebrews",
+      "verses": 303,
+      "bytes": 119862,
+      "sha256": "cef9b7886b0fb2fac48e09309975c7fb11761bd7ca9b9b88c2224b440f77c0b2"
+    },
+    {
+      "book": "James",
+      "verses": 108,
+      "bytes": 45116,
+      "sha256": "e96e987072fb8431b28654053538f90fe7b8b4eca8feaa074ad07d81caa44b6d"
+    },
+    {
+      "book": "1 Peter",
+      "verses": 105,
+      "bytes": 42680,
+      "sha256": "8b956d988e72a2c69f7dac7d63b6f34983e721398118632219b78ff5033007de"
+    },
+    {
+      "book": "2 Peter",
+      "verses": 61,
+      "bytes": 24538,
+      "sha256": "abfb9cd16044e9062918818156cb5471270bf30d4280cfeecb8986a2242cbc82"
+    },
+    {
+      "book": "1 John",
+      "verses": 105,
+      "bytes": 35634,
+      "sha256": "33a86f168e478fed7fb8a7ef54f31023cb2c6e7f2b4bd7b4650bc009a83996e1"
+    },
+    {
+      "book": "2 John",
+      "verses": 13,
+      "bytes": 5257,
+      "sha256": "e0d5af12e875a48af45442f37ce7e2d9db3abf879e8e23b02ca15dc9bd6a671e"
+    },
+    {
+      "book": "3 John",
+      "verses": 14,
+      "bytes": 5664,
+      "sha256": "88b160caf8c48ff439c893f42757b76373c518cba92ad9adacac75cb8ac3d977"
+    },
+    {
+      "book": "Jude",
+      "verses": 25,
+      "bytes": 10385,
+      "sha256": "a38d485aafdf22daf3eed8c2bc3f190f57fb992cddf221a335025e3cb7d50b00"
+    },
+    {
+      "book": "Revelation",
+      "verses": 404,
+      "bytes": 139230,
+      "sha256": "dade29f75d7c8d692215d1ace79014735f10caf11ccac8efcbe218ca99323072"
+    }
+  ]
+}
