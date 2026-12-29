@@ -159,22 +159,29 @@ body article.selected button.num:not(.tagged){background:var(--bs-gold);color:#1
 .entry .beta-question strong{display:block;color:var(--bs-accent);font-size:.78em;text-transform:uppercase;letter-spacing:.06em}
 .entry .beta-refs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
 .entry .beta-review{display:block;color:var(--bs-accent);font-weight:700;letter-spacing:.04em}
-/* Keep both the brand / return control and the Scripture toolbar available while reading. */
-:root{--reader-header-height:94px;--reader-tools-height:100px}
-body>header{position:sticky;top:0;z-index:5}
-body>.tools{top:var(--reader-header-height)}
-#reading article{scroll-margin-top:calc(var(--reader-header-height) + var(--reader-tools-height) + 12px)}
+/* Keep navigation outside the single scrolling reading pane. No sticky offsets
+   or scroll-triggered resize measurements, including during mobile browser chrome changes. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{min-height:0;display:flex;flex-direction:column;background-attachment:scroll}
+body>header,body>.tools{position:relative;top:auto;flex:none;z-index:auto}
+#readerScroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-top:12px}
+#reading article{scroll-margin-top:0}
+/* Landscape phones and large text still leave room for the reading pane. */
+@media(max-height:420px){body.embedded header>div{padding-block:4px}body.embedded header .logo{width:44px;height:44px}.tools>div{padding-block:4px}}
 </style></head><body>
 <header><div class="spread"><div class="flex brand">
 <img class="logo" alt="Bereans Shield lion and open Bible logo" src="../icon-512.png" width="74" height="74">
-<div><b>Bereans Shield</b><small id="readerBrandTitle">Study the Word</small></div></div><button data-op="home" id="home" hidden>← Study Center</button><button data-op="saved" id="saved">Saved</button></div></header><aside class="beta-banner" aria-label="Commentary review status"><div class="beta-banner-inner"><div class="beta-banner-row"><strong>PUBLIC BETA · Provisional commentary</strong></div><span>Final doctrinal and editorial review is pending.</span><details><summary>Beta details and storage</summary><p>All 31,102 verse drafts are available for study. KJV Scripture is unchanged.</p><p>Notes, bookmarks and highlights are shared within the beta Bible Study Center only, separately from your ordinary Bible Study Center.</p></details></div></aside>
+<div><b>Bereans Shield</b><small id="readerBrandTitle">Study the Word</small></div></div><button data-op="home" id="home" hidden>← Study Center</button><button data-op="saved" id="saved">Saved</button></div></header>
 <div class="tools">
 <div class="spread"><div class="flex navrow"><select id="book" aria-label="Book"></select><select id="chap" aria-label="Chapter"></select><select id="jump" aria-label="Verse"></select></div>
 <div class="flex options"><button data-op="search" aria-label="Search KJV" id="search">Find</button><button id="size" data-op="size" aria-label="Text size">Aa</button><button id="theme" data-op="theme" aria-label="Night mode">Night</button></div></div>
 <div class="spread strip"><div class="flex"><button data-op="back" id="back" aria-label="Previous Scripture">↶</button><button data-op="strong" id="strong">Strong’s</button><button data-op="tsk" id="tsk">TSK</button><button data-op="sources" id="sources">Sources</button></div><div class="flex"><button data-op="previous" aria-label="Previous chapter" id="prev">‹</button><button data-op="next" aria-label="Next chapter" id="next">›</button></div></div>
 </div>
+<div id="readerScroll" tabindex="0" role="region" aria-label="Scripture and commentary">
+<aside class="beta-banner" aria-label="Commentary review status"><div class="beta-banner-inner"><div class="beta-banner-row"><strong>PUBLIC BETA · Provisional commentary</strong></div><span>Final doctrinal and editorial review is pending.</span><details><summary>Beta details and storage</summary><p>All 31,102 verse drafts are available for study. KJV Scripture is unchanged.</p><p>Notes, bookmarks and highlights are shared within the beta Bible Study Center only, separately from your ordinary Bible Study Center.</p></details></div></aside>
 <main><div id="heading"><small>Study the Word &nbsp; / &nbsp; King James Version</small><h1 id="headingText"></h1><p class="muted" id="info"></p><p class="muted" id="mode"></p></div><div id="notice" role="status" hidden></div><section id="reading" aria-label="Scripture"></section><div class="spread foot" id="end"></div></main>
 <footer><p>Bereans Shield · Study the Word · KJV 1769 · CrossWire. Strong’s dictionaries from Open Scriptures. TSK data from CrossReferences.org. Notes are local to this browser profile.</p><button data-op="credits">Sources and licenses</button></footer>
+</div>
 <dialog aria-labelledby="title" id="box"><div class="spread"><h2 id="title"></h2><button id="close" data-op="close" aria-label="Close">✕</button></div><div id="content"></div></dialog>
 <script>'use strict';
 let betaHost=false;try{betaHost=window.parent!==window&&window.parent.studyBridge?.beta===true}catch{}
@@ -335,23 +342,10 @@ function adjacentVerse(k,step){
  return [b,c,v].join(':')
 }
 let previous=[]
-function syncStickyReaderInsets(){
- const header=document.querySelector('body>header'),tools=document.querySelector('body>.tools')
- const measure=(element,key,fallback)=>{
-  const h=Math.ceil(element.getBoundingClientRect().height)
-  if(h>0){document.documentElement.style.setProperty(key,h+'px');return h}
-  // The embedded reader may start hidden; keep the fallback until layout becomes visible.
-  return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(key))||fallback
- }
- return measure(header,'--reader-header-height',94)+measure(tools,'--reader-tools-height',100)
+function scrollReaderTo(target=null){
+ const pane=$('readerScroll')
+ pane.scrollTo(0,target?Math.max(0,pane.scrollTop+target.getBoundingClientRect().top-pane.getBoundingClientRect().top-12):0)
 }
-const stickyObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncStickyReaderInsets):null
-if(stickyObserver){
- stickyObserver.observe(document.querySelector('body>header'))
- stickyObserver.observe(document.querySelector('body>.tools'))
-}
-window.addEventListener('resize',syncStickyReaderInsets)
-syncStickyReaderInsets()
 function visit(k,record=true,initial=false,keepStudy=false){
  if(!valid(k))return
  if(record&&k!==state.last){
@@ -369,10 +363,8 @@ function visit(k,record=true,initial=false,keepStudy=false){
  refresh();if(!initial)save()
  if(keepStudy){
   const panel=$('study'+current())
-  // Account for both sticky rows when navigating to commentary on every screen size.
-  const height=syncStickyReaderInsets()
-  if(panel)scrollTo(0,Math.max(0,window.scrollY+panel.getBoundingClientRect().top-height-12))
- }else if(current()===1)scrollTo(0,0);else $('v'+current()).scrollIntoView()
+  if(panel)scrollReaderTo(panel)
+ }else scrollReaderTo(current()===1?null:$('v'+current()))
 }
 function go(n,keepStudy=!!openVerse){visit(id(n),true,false,keepStudy)}
 window.onpopstate=()=>{if(previous.length)visit(previous.pop(),false)}
@@ -392,7 +384,7 @@ function resolve(r){
  return a>=1&&z>=a&&z<=ch.length?Array.from({length:z-a+1},(_,i)=>[b,c,a+i-1].join(':')):[]
  })
 }
-window.openReference=r=>{let k=resolve(r)[0];if(k){visit(k,true,false,true);if(parse(k)[2]===0)scrollTo(0,0)}else search(r)}
+window.openReference=r=>{let k=resolve(r)[0];if(k){visit(k,true,false,true);if(parse(k)[2]===0)scrollReaderTo()}else search(r)}
 let results=[],heading='',returnTo=null
 function listing(title,items,back=null){
  results=items;heading=title;returnTo=back;page(0)
@@ -486,7 +478,7 @@ document.addEventListener('click',e=>{
  if(op==='back')return history.back()
  if(op==='previous'||op==='next')return visit(adjacent(op==='previous'?-1:1))
  if(op==='strong')return strong(current())
- if(op==='inline'){state.inline=!state.inline;closeBox();save();refresh();$('v'+current()).scrollIntoView();return}
+ if(op==='inline'){state.inline=!state.inline;closeBox();save();refresh();scrollReaderTo($('v'+current()));return}
  if(op==='word')return dictionary(a)
  if(op==='lookup'){
  const k=$('number').value.trim().toUpperCase().replace(/^([HG])\s*0*/,'$1')

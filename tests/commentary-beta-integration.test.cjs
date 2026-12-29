@@ -42,21 +42,21 @@ test('lower navigation avoids redundant links while preserving lesson and reader
  assert.equal(buttons.tabreader.textContent,'Study the Word');assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
  assert.doesNotMatch(bridge,/betaStudyNow/);
 });
-test('reader pins the full return header above the toolbar and measures navigation offsets',()=>{
- assert.match(reader,/body>header\{position:sticky;top:0;z-index:5\}/);
- assert.match(reader,/body>\.tools\{top:var\(--reader-header-height\)\}/);
- assert.match(reader,/scroll-margin-top:calc\(var\(--reader-header-height\) \+ var\(--reader-tools-height\) \+ 12px\)/);
- assert.match(reader,/const height=syncStickyReaderInsets\(\)/);
- const start=reader.indexOf('function syncStickyReaderInsets()'),end=reader.indexOf('const stickyObserver=',start);
- assert.ok(start>=0&&end>start);
- let headerHeight=92.4,toolsHeight=103.2;
- const vars={};
- const root={style:{setProperty:(k,v)=>vars[k]=v}};
- const context={document:{documentElement:root,querySelector:s=>({getBoundingClientRect:()=>({height:s==='body>header'?headerHeight:toolsHeight})})},getComputedStyle:()=>({getPropertyValue:k=>vars[k]||''})};
- const measure=vm.runInNewContext(reader.slice(start,end)+';syncStickyReaderInsets',context);
- assert.equal(measure(),197);assert.equal(vars['--reader-header-height'],'93px');assert.equal(vars['--reader-tools-height'],'104px');
- headerHeight=0;toolsHeight=0;assert.equal(measure(),197);
- headerHeight=66;toolsHeight=84;assert.equal(measure(),150);
+test('reader has stable navigation outside the only scroll pane',()=>{
+ assert.match(reader,/body>header,body>\.tools\{position:relative;top:auto;flex:none;z-index:auto\}/);
+ assert.match(reader,/#readerScroll\{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-top:12px\}/);
+ const header=reader.indexOf('<header>'),toolbar=reader.indexOf('<div class="tools">'),pane=reader.indexOf('<div id="readerScroll"'),notice=reader.indexOf('<aside class="beta-banner"'),main=reader.indexOf('<main>'),end=reader.indexOf('</footer>');
+ assert.ok(header<toolbar&&toolbar<pane&&pane<notice&&notice<main&&main<end);
+ assert.doesNotMatch(reader,/ResizeObserver|window\.scrollY|\.scrollIntoView\(|--reader-header-height/);
+ assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\) main>\:is\(#nav,#status\)\{visibility:hidden\}/);
+ const start=reader.indexOf('function scrollReaderTo('),finish=reader.indexOf('function visit(',start);
+ let top=340, calls=[];
+ const paneNode={get scrollTop(){return top},getBoundingClientRect:()=>({top:184}),scrollTo:(x,y)=>calls.push([x,y])};
+ const scroll=vm.runInNewContext(reader.slice(start,finish)+';scrollReaderTo',{$:id=>{assert.equal(id,'readerScroll');return paneNode}});
+ scroll({getBoundingClientRect:()=>({top:390})});scroll();scroll({getBoundingClientRect:()=>({top:-900})});
+ assert.deepEqual(calls,[[0,534],[0,0],[0,0]]);
+ assert.match(reader,/if\(panel\)scrollReaderTo\(panel\)/);
+ assert.match(reader,/else scrollReaderTo\(current\(\)===1\?null:/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
