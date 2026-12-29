@@ -20,6 +20,9 @@
 !/commentary-beta/
 /commentary-beta/*
 !/commentary-beta/index.html
+!/commentary-beta/reader.html
+!/commentary-beta/study-embed.js
+!/commentary-beta/manifest.webmanifest
 !/commentary-beta/release.json
 !/commentary-beta/data/
 /commentary-beta/data/*
