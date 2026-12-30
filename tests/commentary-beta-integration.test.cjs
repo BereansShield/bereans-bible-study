@@ -160,3 +160,19 @@ test('installed shell mode removes only the duplicate platform navigation',()=>{
  assert.match(shell,/function menuState\(closed\)\{if\(nativeShell\)closed=true/);
  assert.match(shell,/<\/main><section id="reader"[^>]*><iframe[\s\S]*?<\/section><nav id="nav"/);
 });
+
+test('gold study navigation starts collapsed before script and on desktop and mobile',()=>{
+ assert.match(shell, /id="studyMenuToggle" aria-expanded="false" aria-controls="studyMenuGrid">Study Center Home ▴<\/button><div id="studyMenuGrid" hidden>/);
+ for(const matches of [false,true]){
+  const compactNav={matches,addEventListener(type,f){this.change=f}};
+  const studyGrid={},studyToggle={setAttribute(k,v){this[k]=v}};
+  const ctx={compactNav,studyGrid,studyToggle,tabs:{home:'Study Center Home'},state:{lastTab:'home'},menuState(){},toggle:{},mobileToggle:{},backdrop:{}};
+  const init=shell.slice(shell.indexOf('let studyMenuClosed='),shell.indexOf('function syncReaderLayout'));
+  const controls=shell.slice(shell.indexOf('function updateStudyMenu()'),shell.indexOf("document.addEventListener('keydown',e=>{if(e.key==='Escape'"));
+  vm.runInNewContext(init+controls,ctx);
+  assert.equal(studyGrid.hidden,true);assert.equal(studyToggle['aria-expanded'],'false');
+  studyToggle.onclick();assert.equal(studyGrid.hidden,false);assert.equal(studyToggle['aria-expanded'],'true');
+  studyToggle.onclick();assert.equal(studyGrid.hidden,true);
+  compactNav.matches=!matches;compactNav.change();assert.equal(studyGrid.hidden,true);
+ }
+});
