@@ -27,7 +27,7 @@ window.studyBridge={
  },
  setTheme:mode=>setBSTheme(mode),
  syncTheme:mode=>frame.contentWindow?.setStudyTheme?.(mode),
- home:()=>{show('home');menuState(true)},
+ home:()=>{show('home');closeMobileNavigation()},
  importBackup:next=>{
   const textEntries=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>valid(k)&&typeof v==='string'&&v.trim()))
   const pins=Object.fromEntries((Array.isArray(next.pins)?next.pins:[]).filter(valid).map(k=>[k,true]))
@@ -44,7 +44,7 @@ function dispatch(){
   const ref=pending;pending=null;frame.contentWindow.openReference(ref)
  }
 }
-window.openStudyReference=r=>{show('reader');menuState(true);pending=String(r);dispatch()}
+window.openStudyReference=r=>{show('reader');closeMobileNavigation();pending=String(r);dispatch()}
 frame.addEventListener('load',dispatch)
 frame.src='./reader.html';
 const resume=()=>{

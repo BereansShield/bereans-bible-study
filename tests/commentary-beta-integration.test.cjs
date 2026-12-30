@@ -30,16 +30,16 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
 });
 test('Study Center tools avoid redundant links while preserving lesson and reader routes',()=>{
  const navStart=shell.indexOf('const tabs='),navEnd=shell.indexOf(';',navStart);
- const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('Object.entries(tabs).forEach',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
+ const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('const studyIcons=',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
  assert.ok(navStart>=0&&navEnd>navStart&&showStart>=0&&buildStart>showStart&&buildEnd>buildStart);
  const sections=Object.fromEntries(['home','study','journal','prayer','memory','library','reader','devotional','reading','dictionary','topics','resources','notebooks','sources','settings'].map(k=>[k,{hidden:false}]));
  const buttons={};
  const state={lastTab:'home'};
- const document={getElementById:id=>id==='nav'?{append:b=>buttons[b.id]=b}:sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null})};
+ const document={getElementById:id=>id==='nav'?{append:b=>buttons[b.id]=b}:sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}})};
  const context={document,nav:{append:b=>buttons[b.id]=b},state,navReady:false,save:(k,v)=>state[k]=v,pageTop:()=>{}};
  vm.runInNewContext(shell.slice(navStart,navEnd+1)+shell.slice(showStart,buildEnd)+';show("study");',context);
  assert.equal(buttons.tabstudy,undefined);assert.equal(buttons.tabhome,undefined);assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
- assert.equal(buttons.tabreader.textContent,'Study the Word');assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
+ assert.equal(buttons.tabreader['aria-label'],'Study the Word');assert.match(buttons.tabreader.innerHTML,/<svg/);assert.equal(Object.keys(buttons).length,13);assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
  assert.doesNotMatch(bridge,/betaStudyNow/);
 });
 test('reader has stable navigation outside the only scroll pane',()=>{
@@ -72,7 +72,7 @@ test('center header and menus remain outside its scrolling content; reader is se
 test('one collapsible sidebar preserves platform routes',()=>{
  const a=shell.indexOf('<aside id="sideNavigation"'),b=shell.indexOf('<main id="centerContent"');
  const sidebar=shell.slice(a,b);
- assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.doesNotMatch(sidebar,/id="nav"/);
+ assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.match(sidebar,/id="nav"/);
  assert.match(shell,/id="menuToggle"[^>]*aria-controls="sideNavigation"/);
  assert.match(shell,/body.menuClosed #sideNavigation\{display:none\}/);
  assert.match(shell,/side.inert=closed&&compactNav.matches/);
@@ -81,14 +81,14 @@ test('one collapsible sidebar preserves platform routes',()=>{
  assert.match(shell,/closeMobileNavigation\(\)/);
  assert.doesNotMatch(shell,/<\/main><nav/);
 });
-test('Bible Study Center platform button opens the overview and study tools live in the page',()=>{
+test('Bible Study Center button opens the overview directly; sidebar tools stay accessible',()=>{
  assert.match(shell,/data-platform="Bible Study" aria-current="page" aria-controls="home"/);
  assert.match(shell,/bar.querySelectorAll\(':scope > button\[data-platform\]'\)/);
  assert.match(shell,/if\(name==='Bible Study'\)\{b.addEventListener\('click',\(\)=>\{show\('home'\);closeMobileNavigation\(\)\}\);continue\}/);
  const a=shell.indexOf('<section id="home"'),b=shell.indexOf('<section id="study"');
- assert.ok(a>=0&&b>a);assert.match(shell.slice(a,b),/<nav id="nav" aria-label="Bible Study Center tools"><\/nav>/);
+ assert.ok(a>=0&&b>a);assert.doesNotMatch(shell.slice(a,b),/<nav id="nav"/);
  assert.doesNotMatch(shell,/<div class="sideGroupLabel">Study Center<\/div>|toggleStudyMenu|studyChevron/);
- assert.match(shell,/body #centerContent #nav\{position:static;display:grid/);
+ assert.match(shell,/body.menuClosed #sideNavigation #nav\{display:flex/);assert.match(shell,/centerPane.inert=!closed&&compactNav.matches/);
  assert.match(shell,/if\(k==='study'\|\|k==='home'\)return/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
@@ -118,7 +118,7 @@ test('beta bridge routes scripture and theme, writes isolated state, merges back
  const frame={contentWindow:{setStudyTheme:m=>called.push(['theme',m]),openReference:r=>called.push(['ref',r]),location:{reload:()=>called.push(['reload'])}},addEventListener:()=>{}};
  const nodes={wordFrame:frame,tabreader:{}};
  const window={bereansTagged:{books},recordReading:(...args)=>called.push(['reading',...args])};
- const context={window,document:{getElementById:id=>nodes[id]},state,save:(k,v)=>state[k]=v,bsTheme:()=> 'day',setBSTheme:m=>called.push(['setTheme',m]),show:id=>called.push(['show',id]),menuState:closed=>called.push(['menu',closed]),location:{hash:''},URLSearchParams};
+ const context={window,document:{getElementById:id=>nodes[id]},state,save:(k,v)=>state[k]=v,bsTheme:()=> 'day',setBSTheme:m=>called.push(['setTheme',m]),show:id=>called.push(['show',id]),menuState:closed=>called.push(['menu',closed]),closeMobileNavigation:()=>called.push(['menu',true]),location:{hash:''},URLSearchParams};
  vm.runInNewContext(bridge,context);
  assert.equal(window.studyBridge.beta,true);assert.equal(frame.src,'./reader.html');
  nodes.tabreader.onclick();assert.ok(called.some(x=>x[0]==='ref'&&x[1]==='John 1:1'));
