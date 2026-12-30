@@ -176,3 +176,21 @@ test('gold study navigation starts collapsed before script and on desktop and mo
   compactNav.matches=!matches;compactNav.change();assert.equal(studyGrid.hidden,true);
  }
 });
+
+test('native shell applies final layout before first paint and has a non-timed loading state',()=>{
+ const head=shell.slice(0,shell.indexOf('</head>'));
+ assert.match(head, /id="bereans-collapsible-sidebar"/);
+ assert.match(head, /html\.studyBoot #centerContent>:not\(#studyLoading\)\{display:none!important\}/);
+ assert.match(shell, /<body class="menuClosed dark"><script>document\.body\.classList\.toggle\('nativeShell',nativeShell\);<\/script><div id="centerLayout">/);
+ assert.ok(shell.indexOf('id="studyLoading"')<shell.indexOf('<script src="../kjv-tagged.js">'));
+ assert.ok(shell.indexOf('<script src="../kjv-tagged.js">')<shell.indexOf('const data='));
+ const source=scripts(shell).find(s=>s.includes("classList.add('studyBoot')"));
+ for(const native of [true,false]){
+  const classes=new Set(),events={};
+  const ctx={URLSearchParams,location:{search:native?'?shell=native':''},document:{documentElement:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},addEventListener:(type,fn)=>events[type]=fn}};
+  vm.runInNewContext(source,ctx);
+  assert.equal(classes.has('studyBoot'),native);
+  if(native){events.DOMContentLoaded();assert.equal(classes.has('studyBoot'),false)}
+  else assert.equal(events.DOMContentLoaded,undefined);
+ }
+});
