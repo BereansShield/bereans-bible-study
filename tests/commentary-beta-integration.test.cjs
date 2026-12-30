@@ -28,7 +28,7 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
   for(const p of ['icon-512.png','kjv-tagged.js','strongs-greek.js','strongs-hebrew.js','cross-references.js','treasury-kjv.js','easton.js','platform-links.js'])assert.ok(fs.existsSync(path.join(base,p)),p);
  }
 });
-test('lower navigation avoids redundant links while preserving lesson and reader routes',()=>{
+test('Study Center tools avoid redundant links while preserving lesson and reader routes',()=>{
  const navStart=shell.indexOf('const tabs='),navEnd=shell.indexOf(';',navStart);
  const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('Object.entries(tabs).forEach',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
  assert.ok(navStart>=0&&navEnd>navStart&&showStart>=0&&buildStart>showStart&&buildEnd>buildStart);
@@ -38,7 +38,7 @@ test('lower navigation avoids redundant links while preserving lesson and reader
  const document={getElementById:id=>id==='nav'?{append:b=>buttons[b.id]=b}:sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null})};
  const context={document,nav:{append:b=>buttons[b.id]=b},state,navReady:false,save:(k,v)=>state[k]=v,pageTop:()=>{}};
  vm.runInNewContext(shell.slice(navStart,navEnd+1)+shell.slice(showStart,buildEnd)+';show("study");',context);
- assert.equal(buttons.tabstudy,undefined);assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
+ assert.equal(buttons.tabstudy,undefined);assert.equal(buttons.tabhome,undefined);assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
  assert.equal(buttons.tabreader.textContent,'Study the Word');assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
  assert.doesNotMatch(bridge,/betaStudyNow/);
 });
@@ -69,10 +69,10 @@ test('center header and menus remain outside its scrolling content; reader is se
  assert.match(shell,/centerPane\.scrollTo\(0,y\)/);
  assert.doesNotMatch(shell,/window\.scrollY|window\.scrollTo\(|new ResizeObserver/);
 });
-test('one collapsible sidebar preserves platform and study routes',()=>{
+test('one collapsible sidebar preserves platform routes',()=>{
  const a=shell.indexOf('<aside id="sideNavigation"'),b=shell.indexOf('<main id="centerContent"');
  const sidebar=shell.slice(a,b);
- assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.match(sidebar,/id="nav"/);
+ assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.doesNotMatch(sidebar,/id="nav"/);
  assert.match(shell,/id="menuToggle"[^>]*aria-controls="sideNavigation"/);
  assert.match(shell,/body.menuClosed #sideNavigation\{display:none\}/);
  assert.match(shell,/side.inert=closed&&compactNav.matches/);
@@ -80,6 +80,16 @@ test('one collapsible sidebar preserves platform and study routes',()=>{
  assert.match(shell,/const compactNav=window.matchMedia\('\(max-width:700px\)'\)/);
  assert.match(shell,/closeMobileNavigation\(\)/);
  assert.doesNotMatch(shell,/<\/main><nav/);
+});
+test('Bible Study Center platform button opens the overview and study tools live in the page',()=>{
+ assert.match(shell,/data-platform="Bible Study" aria-current="page" aria-controls="home"/);
+ assert.match(shell,/bar.querySelectorAll\(':scope > button\[data-platform\]'\)/);
+ assert.match(shell,/if\(name==='Bible Study'\)\{b.addEventListener\('click',\(\)=>\{show\('home'\);closeMobileNavigation\(\)\}\);continue\}/);
+ const a=shell.indexOf('<section id="home"'),b=shell.indexOf('<section id="study"');
+ assert.ok(a>=0&&b>a);assert.match(shell.slice(a,b),/<nav id="nav" aria-label="Bible Study Center tools"><\/nav>/);
+ assert.doesNotMatch(shell,/<div class="sideGroupLabel">Study Center<\/div>|toggleStudyMenu|studyChevron/);
+ assert.match(shell,/body #centerContent #nav\{position:static;display:grid/);
+ assert.match(shell,/if\(k==='study'\|\|k==='home'\)return/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
