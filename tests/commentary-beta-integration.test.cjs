@@ -99,7 +99,7 @@ test('Study the Word shares the platform sidebar and bottom study menu without d
  assert.match(shell,/window.studyBridge\?\.canLeave\?\.\(\)===false\)return false/);
  assert.doesNotMatch(reader,/<header>/);
  assert.match(reader,/<div class="flex readerPaging"><button data-op="saved" id="saved">Saved<\/button>/);
- assert.match(shell,/function focusNavigationToggle\(\)\{mobileToggle\.focus\(\)\}/);
+ assert.match(shell,/function focusNavigationToggle\(\)\{if\(!nativeShell\)mobileToggle\.focus\(\)\}/);
  assert.match(reader,/window.closeReaderDialog=\(\)=>!\$\('box'\).open\|\|closeBox\(\)/);
  assert.match(bridge,/canLeave:\(\)=>frame.contentWindow\?\.closeReaderDialog\?\.\(\)!==false/);
 });
@@ -152,4 +152,11 @@ test('commentary data matches Scripture chapter and verse counts',()=>{
  }
  if(!partial)assert.equal(verses,31102);
  else assert.ok(verses>0);
+});
+
+test('installed shell mode removes only the duplicate platform navigation',()=>{
+ assert.match(shell,/const nativeShell=new URLSearchParams\(location.search\).get\('shell'\)==='native';/);
+ assert.match(shell,/body.nativeShell :is\(#sideNavigation,#mobileMenuToggle,#sideBackdrop\)\{display:none!important\}/);
+ assert.match(shell,/function menuState\(closed\)\{if\(nativeShell\)closed=true/);
+ assert.match(shell,/<\/main><section id="reader"[^>]*><iframe[\s\S]*?<\/section><nav id="nav"/);
 });

@@ -247,11 +247,14 @@ show('home');navReady=true;
 </script><script>
 const menu=document.getElementById('nav'),side=document.getElementById('sideNavigation'),toggle=document.getElementById('menuToggle'),mobileToggle=document.getElementById('mobileMenuToggle'),backdrop=document.getElementById('sideBackdrop'),workspace=document.getElementById('centerWorkspace'),studyToggle=document.getElementById('studyMenuToggle'),studyGrid=document.getElementById('studyMenuGrid');
 const compactNav=window.matchMedia('(max-width:700px)');
+// Presentation only: the installed shell supplies the platform sidebar.
+const nativeShell=new URLSearchParams(location.search).get('shell')==='native';
+document.body.classList.toggle('nativeShell',nativeShell);
 let studyMenuClosed=compactNav.matches,priorStudyMenuClosed=studyMenuClosed;
 function syncReaderLayout(id,previous){if(id==='reader'&&previous!=='reader'){priorStudyMenuClosed=studyMenuClosed;setStudyMenu(true)}else if(previous==='reader'&&id!=='reader'){setStudyMenu(compactNav.matches||priorStudyMenuClosed)}}
 function updateMenuLabel(){const closed=document.body.classList.contains('menuClosed');toggle.setAttribute('aria-label',closed?'Expand sidebar':'Collapse sidebar');toggle.setAttribute('aria-expanded',String(!closed));toggle.querySelector('span').textContent=closed?'Expand sidebar':'Collapse sidebar';mobileToggle.setAttribute('aria-label',closed?'Open navigation':'Close navigation');mobileToggle.setAttribute('aria-expanded',String(!closed))}
-function menuState(closed){document.body.classList.toggle('menuClosed',closed);backdrop.hidden=closed||!compactNav.matches;side.inert=closed&&compactNav.matches;centerPane.inert=!closed&&compactNav.matches;document.getElementById('reader').inert=!closed&&compactNav.matches;menu.inert=!closed&&compactNav.matches;mobileToggle.inert=!closed&&compactNav.matches;updateMenuLabel()}
-function focusNavigationToggle(){mobileToggle.focus()}
+function menuState(closed){if(nativeShell)closed=true;document.body.classList.toggle('menuClosed',closed);backdrop.hidden=closed||!compactNav.matches;side.inert=closed&&compactNav.matches;centerPane.inert=!closed&&compactNav.matches;document.getElementById('reader').inert=!closed&&compactNav.matches;menu.inert=!closed&&compactNav.matches;mobileToggle.inert=!closed&&compactNav.matches;updateMenuLabel()}
+function focusNavigationToggle(){if(!nativeShell)mobileToggle.focus()}
 function closeMobileNavigation(){if(compactNav.matches){menuState(true);focusNavigationToggle()}}
 function updateStudyMenu(){studyGrid.hidden=studyMenuClosed;studyToggle.setAttribute('aria-expanded',String(!studyMenuClosed));studyToggle.textContent=(tabs[state.lastTab]||tabs.home)+(studyMenuClosed?' ▴':' ▾')}
 function setStudyMenu(closed){studyMenuClosed=closed;updateStudyMenu()}
@@ -332,5 +335,6 @@ body #studyMenuGrid button.active{background:var(--bs-gold)!important;color:#142
  body #centerWorkspace #nav{max-height:46%}
  body #studyMenuGrid button{min-height:42px;font-size:12px}
 }
+body.nativeShell :is(#sideNavigation,#mobileMenuToggle,#sideBackdrop){display:none!important}
 </style> <script src="./study-embed.js"></script></body></html>
 
