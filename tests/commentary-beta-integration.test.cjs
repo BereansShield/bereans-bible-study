@@ -30,16 +30,16 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
 });
 test('Study Center tools avoid redundant links while preserving lesson and reader routes',()=>{
  const navStart=shell.indexOf('const tabs='),navEnd=shell.indexOf(';',navStart);
- const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('const studyIcons=',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
+ const showStart=shell.indexOf('function show(id,resetScroll=true)'),buildStart=shell.indexOf('Object.entries(tabs).forEach',showStart),buildEnd=shell.indexOf('data.forEach',buildStart);
  assert.ok(navStart>=0&&navEnd>navStart&&showStart>=0&&buildStart>showStart&&buildEnd>buildStart);
  const sections=Object.fromEntries(['home','study','journal','prayer','memory','library','reader','devotional','reading','dictionary','topics','resources','notebooks','sources','settings'].map(k=>[k,{hidden:false}]));
  const buttons={};
  const state={lastTab:'home'};
- const document={getElementById:id=>id==='nav'?{append:b=>buttons[b.id]=b}:sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}})};
+ const document={getElementById:id=>id==='studyMenuGrid'?{append:b=>buttons[b.id]=b}:sections[id]||buttons[id],createElement:()=>({classList:{toggle(){}},onclick:null,setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}})};
  const context={document,nav:{append:b=>buttons[b.id]=b},state,navReady:false,save:(k,v)=>state[k]=v,pageTop:()=>{}};
  vm.runInNewContext(shell.slice(navStart,navEnd+1)+shell.slice(showStart,buildEnd)+';show("study");',context);
- assert.equal(buttons.tabstudy,undefined);assert.equal(buttons.tabhome,undefined);assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
- assert.equal(buttons.tabreader['aria-label'],'Study the Word');assert.match(buttons.tabreader.innerHTML,/<svg/);assert.equal(Object.keys(buttons).length,13);assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
+ assert.equal(buttons.tabstudy,undefined);assert.equal(buttons.tabhome.textContent,'Study Center Home');assert.equal(sections.study.hidden,false);assert.equal(sections.home.hidden,true);
+ assert.equal(buttons.tabreader['aria-label'],'Study the Word');assert.equal(Object.keys(buttons).length,14);assert.match(shell,/onclick="show\('study'\)">Begin \/ continue study/);
  assert.doesNotMatch(bridge,/betaStudyNow/);
 });
 test('reader has stable navigation outside the only scroll pane',()=>{
@@ -48,7 +48,7 @@ test('reader has stable navigation outside the only scroll pane',()=>{
  const header=reader.indexOf('<header>'),toolbar=reader.indexOf('<div class="tools">'),pane=reader.indexOf('<div id="readerScroll"'),notice=reader.indexOf('<aside class="beta-banner"'),main=reader.indexOf('<main>'),end=reader.indexOf('</footer>');
  assert.ok(header<toolbar&&toolbar<pane&&pane<notice&&notice<main&&main<end);
  assert.doesNotMatch(reader,/ResizeObserver|window\.scrollY|\.scrollIntoView\(|--reader-header-height/);
- assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\)>:is\(header,#centerLayout\)\{display:none\}/);
+ assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\)>#centerLayout\{display:none\}/);
  const start=reader.indexOf('function scrollReaderTo('),finish=reader.indexOf('function visit(',start);
  let top=340, calls=[];
  const paneNode={get scrollTop(){return top},getBoundingClientRect:()=>({top:184}),scrollTo:(x,y)=>calls.push([x,y])};
@@ -59,11 +59,11 @@ test('reader has stable navigation outside the only scroll pane',()=>{
  assert.match(reader,/else scrollReaderTo\(current\(\)===1\?null:/);
 });
 test('center header and menus remain outside its scrolling content; reader is separate',()=>{
- assert.match(shell,/body>header\{position:relative;top:auto;flex:none;z-index:3\}/);
- assert.match(shell,/#centerContent\{flex:1 1 0;min-width:0;min-height:0;width:100%;margin:0 auto;overflow-y:auto/);
+ assert.match(shell,/#centerWorkspace>header\{position:relative;top:auto;flex:none;z-index:3\}/);
+ assert.match(shell,/#centerContent\{flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none;margin:0 auto;overflow-y:auto/);
  assert.match(shell,/#centerLayout\{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden\}/);
  assert.match(shell,/<main id="centerContent"[^>]*>/);
- assert.match(shell,/<\/main><\/div><section id="reader"/);
+ assert.match(shell,/<\/main><nav id="nav"[^>]*>/);assert.match(shell,/<\/nav><\/div><\/div><section id="reader"/);
  assert.match(shell,/centerPane\.scrollTo\(\{top:0,left:0/);
  assert.match(shell,/const y=centerPane\.scrollTop/);
  assert.match(shell,/centerPane\.scrollTo\(0,y\)/);
@@ -72,24 +72,24 @@ test('center header and menus remain outside its scrolling content; reader is se
 test('one collapsible sidebar preserves platform routes',()=>{
  const a=shell.indexOf('<aside id="sideNavigation"'),b=shell.indexOf('<main id="centerContent"');
  const sidebar=shell.slice(a,b);
- assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.match(sidebar,/id="nav"/);
+ assert.ok(a>=0&&b>a);assert.match(sidebar,/id="platformSwitcher"/);assert.doesNotMatch(sidebar,/id="nav"/);
  assert.match(shell,/id="menuToggle"[^>]*aria-controls="sideNavigation"/);
  assert.match(shell,/body.menuClosed #sideNavigation\{display:none\}/);
  assert.match(shell,/side.inert=closed&&compactNav.matches/);
  assert.match(shell,/b.disabled=true;b.setAttribute\('aria-disabled','true'\)/);
  assert.match(shell,/const compactNav=window.matchMedia\('\(max-width:700px\)'\)/);
  assert.match(shell,/closeMobileNavigation\(\)/);
- assert.doesNotMatch(shell,/<\/main><nav/);
+ assert.match(shell,/<\/main><nav id="nav"/);
 });
-test('Bible Study Center button opens the overview directly; sidebar tools stay accessible',()=>{
+test('reference layout keeps platform sidebar separate from collapsible gold study navigation',()=>{
  assert.match(shell,/data-platform="Bible Study" aria-current="page" aria-controls="home"/);
  assert.match(shell,/bar.querySelectorAll\(':scope > button\[data-platform\]'\)/);
  assert.match(shell,/if\(name==='Bible Study'\)\{b.addEventListener\('click',\(\)=>\{show\('home'\);closeMobileNavigation\(\)\}\);continue\}/);
  const a=shell.indexOf('<section id="home"'),b=shell.indexOf('<section id="study"');
  assert.ok(a>=0&&b>a);assert.doesNotMatch(shell.slice(a,b),/<nav id="nav"/);
  assert.doesNotMatch(shell,/<div class="sideGroupLabel">Study Center<\/div>|toggleStudyMenu|studyChevron/);
- assert.match(shell,/body.menuClosed #sideNavigation #nav\{display:flex/);assert.match(shell,/centerPane.inert=!closed&&compactNav.matches/);
- assert.match(shell,/if\(k==='study'\|\|k==='home'\)return/);
+ assert.match(shell,/#studyMenuGrid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(shell,/studyToggle.onclick=\(\)=>setStudyMenu\(!studyMenuClosed\)/);assert.match(shell,/centerPane.inert=!closed&&compactNav.matches/);
+ assert.match(shell,/if\(k==='study'\)return/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
