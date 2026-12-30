@@ -27,6 +27,7 @@ window.studyBridge={
  },
  setTheme:mode=>setBSTheme(mode),
  syncTheme:mode=>frame.contentWindow?.setStudyTheme?.(mode),
+ canLeave:()=>frame.contentWindow?.closeReaderDialog?.()!==false,
  home:()=>{show('home');closeMobileNavigation()},
  importBackup:next=>{
   const textEntries=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>valid(k)&&typeof v==='string'&&v.trim()))

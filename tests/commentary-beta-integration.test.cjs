@@ -13,7 +13,7 @@ test('approved center features, syntax, isolated assets, and reader host',()=>{
  new vm.Script(bridge);
  for(const id of ['home','study','journal','prayer','memory','library','reader','devotional','reading','dictionary','topics','resources','notebooks','sources','settings'])assert.match(shell,new RegExp('id="'+id+'"'));
  assert.doesNotMatch(shell,/id="betaStudyNow"/);assert.match(shell,/BIBLE STUDY CENTER · BETA/);
- assert.match(shell,/src="\.\.\/icon-512\.png"/);assert.match(reader,/src="\.\.\/icon-512\.png"/);
+ assert.match(shell,/src="\.\.\/icon-512\.png"/);assert.doesNotMatch(reader,/<header>/);
  assert.match(reader,/img-src 'self' data:/);assert.match(reader,/studyBridge\?\.beta===true/);
  assert.match(reader,/data\//);assert.match(bridge,/frame\.src='\.\/reader\.html'/);
  assert.doesNotMatch(shell,/['"](?:bereansStudy1|bereansVerseColors18)['"]/);
@@ -45,10 +45,10 @@ test('Study Center tools avoid redundant links while preserving lesson and reade
 test('reader has stable navigation outside the only scroll pane',()=>{
  assert.match(reader,/body>header,body>\.tools\{position:relative;top:auto;flex:none;z-index:auto\}/);
  assert.match(reader,/#readerScroll\{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-top:12px\}/);
- const header=reader.indexOf('<header>'),toolbar=reader.indexOf('<div class="tools">'),pane=reader.indexOf('<div id="readerScroll"'),notice=reader.indexOf('<aside class="beta-banner"'),main=reader.indexOf('<main>'),end=reader.indexOf('</footer>');
- assert.ok(header<toolbar&&toolbar<pane&&pane<notice&&notice<main&&main<end);
+ const toolbar=reader.indexOf('<div class="tools">'),pane=reader.indexOf('<div id="readerScroll"'),notice=reader.indexOf('<aside class="beta-banner"'),main=reader.indexOf('<main>'),end=reader.indexOf('</footer>');
+ assert.ok(toolbar>=0&&toolbar<pane&&pane<notice&&notice<main&&main<end);
  assert.doesNotMatch(reader,/ResizeObserver|window\.scrollY|\.scrollIntoView\(|--reader-header-height/);
- assert.match(shell,/body:has\(#reader:not\(\[hidden\]\)\)>#centerLayout\{display:none\}/);
+ assert.match(shell,/#centerWorkspace:has\(>#reader:not\(\[hidden\]\)\)>#centerContent\{display:none\}/);
  const start=reader.indexOf('function scrollReaderTo('),finish=reader.indexOf('function visit(',start);
  let top=340, calls=[];
  const paneNode={get scrollTop(){return top},getBoundingClientRect:()=>({top:184}),scrollTo:(x,y)=>calls.push([x,y])};
@@ -58,12 +58,12 @@ test('reader has stable navigation outside the only scroll pane',()=>{
  assert.match(reader,/if\(panel\)scrollReaderTo\(panel\)/);
  assert.match(reader,/else scrollReaderTo\(current\(\)===1\?null:/);
 });
-test('center header and menus remain outside its scrolling content; reader is separate',()=>{
+test('center header and menus remain outside its scrolling content; reader shares the workspace',()=>{
  assert.match(shell,/#centerWorkspace>header\{position:relative;top:auto;flex:none;z-index:3\}/);
  assert.match(shell,/#centerContent\{flex:1 1 0;min-width:0;min-height:0;width:100%;max-width:none;margin:0 auto;overflow-y:auto/);
  assert.match(shell,/#centerLayout\{position:relative;display:flex;flex:1 1 0;min-height:0;overflow:hidden\}/);
  assert.match(shell,/<main id="centerContent"[^>]*>/);
- assert.match(shell,/<\/main><nav id="nav"[^>]*>/);assert.match(shell,/<\/nav><\/div><\/div><section id="reader"/);
+ assert.match(shell,/<\/main><section id="reader"[^>]*><iframe[\s\S]*?<\/section><nav id="nav"/);assert.match(shell,/#reader:not\(\[hidden\]\)\{display:block;flex:1 1 0;min-width:0;min-height:0/);
  assert.match(shell,/centerPane\.scrollTo\(\{top:0,left:0/);
  assert.match(shell,/const y=centerPane\.scrollTop/);
  assert.match(shell,/centerPane\.scrollTo\(0,y\)/);
@@ -79,7 +79,7 @@ test('one collapsible sidebar preserves platform routes',()=>{
  assert.match(shell,/b.disabled=true;b.setAttribute\('aria-disabled','true'\)/);
  assert.match(shell,/const compactNav=window.matchMedia\('\(max-width:700px\)'\)/);
  assert.match(shell,/closeMobileNavigation\(\)/);
- assert.match(shell,/<\/main><nav id="nav"/);
+ assert.match(shell,/<\/main><section id="reader"/);
 });
 test('reference layout keeps platform sidebar separate from collapsible gold study navigation',()=>{
  assert.match(shell,/data-platform="Bible Study" aria-current="page" aria-controls="home"/);
@@ -90,6 +90,18 @@ test('reference layout keeps platform sidebar separate from collapsible gold stu
  assert.doesNotMatch(shell,/<div class="sideGroupLabel">Study Center<\/div>|toggleStudyMenu|studyChevron/);
  assert.match(shell,/#studyMenuGrid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);assert.match(shell,/studyToggle.onclick=\(\)=>setStudyMenu\(!studyMenuClosed\)/);assert.match(shell,/centerPane.inert=!closed&&compactNav.matches/);
  assert.match(shell,/if\(k==='study'\)return/);
+});
+test('Study the Word shares the platform sidebar and bottom study menu without duplicate headers',()=>{
+ assert.match(shell,/<div id="centerWorkspace"><header>/);
+ assert.match(shell,/<\/main><section id="reader"[^>]*><iframe[\s\S]*?<\/section><nav id="nav"/);
+ assert.doesNotMatch(shell,/#reader:not\(\[hidden\]\)\{display:block;position:fixed/);
+ assert.match(shell,/if\(id==='reader'&&previous!=='reader'\)\{priorStudyMenuClosed=studyMenuClosed;setStudyMenu\(true\)\}/);
+ assert.match(shell,/window.studyBridge\?\.canLeave\?\.\(\)===false\)return false/);
+ assert.doesNotMatch(reader,/<header>/);
+ assert.match(reader,/<div class="flex readerPaging"><button data-op="saved" id="saved">Saved<\/button>/);
+ assert.match(shell,/function focusNavigationToggle\(\)\{mobileToggle\.focus\(\)\}/);
+ assert.match(reader,/window.closeReaderDialog=\(\)=>!\$\('box'\).open\|\|closeBox\(\)/);
+ assert.match(bridge,/canLeave:\(\)=>frame.contentWindow\?\.closeReaderDialog\?\.\(\)!==false/);
 });
 test('previous beta migration is read-only, preserves notes and ignores production',()=>{
  const start=shell.indexOf('let state={};'),end=shell.indexOf('try{const mirror=',start);
@@ -118,7 +130,7 @@ test('beta bridge routes scripture and theme, writes isolated state, merges back
  const frame={contentWindow:{setStudyTheme:m=>called.push(['theme',m]),openReference:r=>called.push(['ref',r]),location:{reload:()=>called.push(['reload'])}},addEventListener:()=>{}};
  const nodes={wordFrame:frame,tabreader:{}};
  const window={bereansTagged:{books},recordReading:(...args)=>called.push(['reading',...args])};
- const context={window,document:{getElementById:id=>nodes[id]},state,save:(k,v)=>state[k]=v,bsTheme:()=> 'day',setBSTheme:m=>called.push(['setTheme',m]),show:id=>called.push(['show',id]),menuState:closed=>called.push(['menu',closed]),closeMobileNavigation:()=>called.push(['menu',true]),location:{hash:''},URLSearchParams};
+ const context={window,document:{getElementById:id=>nodes[id]},state,save:(k,v)=>state[k]=v,bsTheme:()=> 'day',setBSTheme:m=>called.push(['setTheme',m]),show:id=>called.push(['show',id]),menuState:closed=>called.push(['menu',closed]),closeMobileNavigation:()=>called.push(['menu',true]),compactNav:{matches:false},location:{hash:''},URLSearchParams};
  vm.runInNewContext(bridge,context);
  assert.equal(window.studyBridge.beta,true);assert.equal(frame.src,'./reader.html');
  nodes.tabreader.onclick();assert.ok(called.some(x=>x[0]==='ref'&&x[1]==='John 1:1'));

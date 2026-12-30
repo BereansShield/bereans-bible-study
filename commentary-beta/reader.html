@@ -166,16 +166,17 @@ body{min-height:0;display:flex;flex-direction:column;background-attachment:scrol
 body>header,body>.tools{position:relative;top:auto;flex:none;z-index:auto}
 #readerScroll{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-top:12px}
 #reading article{scroll-margin-top:0}
-/* Landscape phones and large text still leave room for the reading pane. */
-@media(max-height:420px){body.embedded header>div{padding-block:4px}body.embedded header .logo{width:44px;height:44px}.tools>div{padding-block:4px}}
+/* Saved items belong to the gold reading toolbar, not a separate brand header. */
+.tools .strip{flex-wrap:wrap;row-gap:5px}
+.tools .strip .readerPaging{margin-left:auto;flex-wrap:nowrap}
+#saved{white-space:nowrap}
+@media(max-height:420px){.tools>div{padding-block:4px}}
 </style></head><body>
-<header><div class="spread"><div class="flex brand">
-<img class="logo" alt="Bereans Shield lion and open Bible logo" src="../icon-512.png" width="74" height="74">
-<div><b>Bereans Shield</b><small id="readerBrandTitle">Study the Word</small></div></div><button data-op="home" id="home" hidden>← Study Center</button><button data-op="saved" id="saved">Saved</button></div></header>
+
 <div class="tools">
 <div class="spread"><div class="flex navrow"><select id="book" aria-label="Book"></select><select id="chap" aria-label="Chapter"></select><select id="jump" aria-label="Verse"></select></div>
 <div class="flex options"><button data-op="search" aria-label="Search KJV" id="search">Find</button><button id="size" data-op="size" aria-label="Text size">Aa</button><button id="theme" data-op="theme" aria-label="Night mode">Night</button></div></div>
-<div class="spread strip"><div class="flex"><button data-op="back" id="back" aria-label="Previous Scripture">↶</button><button data-op="strong" id="strong">Strong’s</button><button data-op="tsk" id="tsk">TSK</button><button data-op="sources" id="sources">Sources</button></div><div class="flex"><button data-op="previous" aria-label="Previous chapter" id="prev">‹</button><button data-op="next" aria-label="Next chapter" id="next">›</button></div></div>
+<div class="spread strip"><div class="flex"><button data-op="back" id="back" aria-label="Previous Scripture">↶</button><button data-op="strong" id="strong">Strong’s</button><button data-op="tsk" id="tsk">TSK</button><button data-op="sources" id="sources">Sources</button></div><div class="flex readerPaging"><button data-op="saved" id="saved">Saved</button><button data-op="previous" aria-label="Previous chapter" id="prev">‹</button><button data-op="next" aria-label="Next chapter" id="next">›</button></div></div>
 </div>
 <div id="readerScroll" tabindex="0" role="region" aria-label="Scripture and commentary">
 <aside class="beta-banner" aria-label="Commentary review status"><div class="beta-banner-inner"><div class="beta-banner-row"><strong>PUBLIC BETA · Provisional commentary</strong></div><span>Final doctrinal and editorial review is pending.</span><details><summary>Beta details and storage</summary><p>All 31,102 verse drafts are available for study. KJV Scripture is unchanged.</p><p>Notes, bookmarks and highlights are shared within the beta Bible Study Center only, separately from your ordinary Bible Study Center.</p></details></div></aside>
@@ -288,12 +289,13 @@ try{
  if(raw)state=clean(JSON.parse(raw))
 }catch{warn('Storage unavailable. Export a backup from Saved before leaving.')}
 if(embedded){
- document.body.classList.add('embedded');$('home').hidden=false
+ document.body.classList.add('embedded')
  const d=db.studyBridge.read()
  if(valid(d.last))state.last=d.last
  else if(Array.isArray(d.position)&&d.position.length===2&&valid(d.position.join(':')+':0')&&d.position.join(':')!==parse(state.last).slice(0,2).join(':'))state.last=d.position.join(':')+':0'
  state=clean({...state,theme:d.theme||state.theme,notes:d.notes,pins:d.pins,colors:d.colors})
 }
+window.closeReaderDialog=()=>!$('box').open||closeBox()
 window.setStudyTheme=mode=>{
  if(!['day','dark','night'].includes(mode))return
  state.theme=mode;state.night=mode==='night';paintHeader()
